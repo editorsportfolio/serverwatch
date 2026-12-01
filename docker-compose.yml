@@ -1,0 +1,29 @@
+# one API and two agents that act as test servers
+x-agent: &agent
+  build: .
+  command: python agent.py
+  depends_on:
+    - api
+  restart: unless-stopped
+
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web-server:
+    <<: *agent
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY}
+      SERVER_NAME: web-server
+
+  db-server:
+    <<: *agent
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY}
+      SERVER_NAME: db-server
+      FAKE_DISK: "95"   # fake high disk so you can see an incident
